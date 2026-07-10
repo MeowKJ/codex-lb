@@ -641,6 +641,7 @@ def test_responses_input_additional_tools_item_is_preserved():
     }
     payload = {
         "model": "gpt-5.6-sol",
+        "instructions": "",
         "input": [
             additional_tools,
             {"type": "message", "role": "developer", "content": [{"type": "input_text", "text": "base"}]},
@@ -649,9 +650,10 @@ def test_responses_input_additional_tools_item_is_preserved():
     }
     request = ResponsesRequest.model_validate(payload)
 
-    assert request.instructions == "base"
+    assert request.instructions == ""
     assert request.input == [
         additional_tools,
+        {"type": "message", "role": "developer", "content": [{"type": "input_text", "text": "base"}]},
         {"type": "message", "role": "user", "content": [{"type": "input_text", "text": "hi"}]},
     ]
 
@@ -791,6 +793,7 @@ def test_responses_compact_input_additional_tools_item_is_preserved():
     }
     payload = {
         "model": "gpt-5.6-sol",
+        "instructions": "",
         "input": [
             additional_tools,
             {"role": "system", "content": "sys"},
@@ -799,8 +802,12 @@ def test_responses_compact_input_additional_tools_item_is_preserved():
     }
     request = ResponsesCompactRequest.model_validate(payload)
 
-    assert request.instructions == "sys"
-    assert request.input == [additional_tools, {"role": "user", "content": "compact me"}]
+    assert request.instructions == ""
+    assert request.input == [
+        additional_tools,
+        {"role": "system", "content": "sys"},
+        {"role": "user", "content": "compact me"},
+    ]
 
 
 def test_responses_compact_to_payload_strips_late_system_message():
